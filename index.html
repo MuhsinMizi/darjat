@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DARJAT · Fashion Magazine Edition 01</title>
+<meta name="claude:search" content="A digital flipbook reader for an eight-page fashion magazine called DARJAT, Edition 01, written in Malay with English controls. Readers turn pages with swipes, taps or arrow keys, see two-page spreads on wide screens and single pages on phones, zoom in, and jump between pages from a thumbnail grid. Dark charcoal setting with cream and gold type, like an online magazine viewer.">
+<meta name="description" content="Read DARJAT Edition 01, a digital fashion magazine from Malaysia.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1b1a18">
+<meta property="og:title" content="DARJAT · Edition 01">
+<meta property="og:description" content="Tradition never grows old. Read the full magazine.">
+<meta property="og:image" content="https://muhsinmizi.github.io/darjat/assets/og.jpg">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="preload" href="pages/p1.jpg" as="image">
+<style>
+@font-face{font-family:Anton;src:url(assets/anton.woff) format('woff');font-display:swap}
+@font-face{font-family:Alice;src:url(assets/alice.woff) format('woff');font-display:swap}
+:root{--char:#1b1a18;--cream:#e9e6df;--gold:#b08a3e;--red:#c0302a;--muted:#8d877c}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--char);color:var(--cream);overflow:hidden;font-family:Alice,Georgia,serif}
+body{background:radial-gradient(120% 90% at 50% 45%,#2a2825 0%,#1b1a18 55%,#121110 100%);touch-action:none;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.anton{font-family:Anton,Impact,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+
+/* bars */
+header,footer{position:fixed;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:0 18px;z-index:20}
+header{top:0;height:56px;padding-top:env(safe-area-inset-top)}
+footer{bottom:0;height:64px;padding-bottom:env(safe-area-inset-bottom)}
+header img{height:22px;display:block}
+.edisi{font-size:11px;color:var(--gold)}
+.ctrls{display:flex;align-items:center;gap:6px}
+.ib{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;transition:background .2s}
+.ib:hover{background:rgba(233,230,223,.08)}
+.ib:disabled{opacity:.25;cursor:default}
+.ib svg{width:20px;height:20px;stroke:var(--cream);fill:none;stroke-width:1.6}
+.pg{min-width:118px;text-align:center;font-size:12px;color:var(--cream)}
+.pg small{display:block;font-size:9px;color:var(--muted);letter-spacing:.2em;margin-top:2px}
+.prog{position:fixed;left:0;bottom:0;height:2px;background:var(--gold);transition:width .5s;z-index:21}
+
+/* stage */
+#stage{position:fixed;inset:56px 0 64px 0;display:grid;place-items:center;overflow:hidden}
+#zoomwrap{transform-origin:0 0;will-change:transform}
+.book{position:relative;perspective:2600px;transition:transform .9s cubic-bezier(.4,.1,.2,1)}
+.leaf{position:absolute;top:0;transform-origin:0 50%;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.4,.1,.2,1)}
+.leaf.flipped{transform:rotateY(-180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;background:#d9d5cc}
+.face img{width:100%;height:100%;display:block;pointer-events:none}
+.face.back{transform:rotateY(180deg)}
+.face.front::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.28) 0,rgba(0,0,0,.06) 3%,rgba(0,0,0,0) 8%)}
+.face.back::after{content:"";position:absolute;inset:0;background:linear-gradient(270deg,rgba(0,0,0,.28) 0,rgba(0,0,0,.06) 3%,rgba(0,0,0,0) 8%)}
+.leaf .shade{position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(0,0,0,0) 60%)}
+.leaf.turning .shade{animation:shade .9s ease}
+@keyframes shade{0%{opacity:0}45%{opacity:1}100%{opacity:0}}
+.bookshadow{position:absolute;left:0;right:0;bottom:-18px;height:24px;background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.55),transparent);filter:blur(4px);pointer-events:none;transition:all .9s}
+
+/* single */
+.single{position:relative;perspective:2200px}
+.single .pane{position:absolute;inset:0;background:#d9d5cc;transform-origin:0 50%;backface-visibility:hidden;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+.single .pane img{width:100%;height:100%;display:block;pointer-events:none}
+
+/* overlays */
+.ov{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px;background:radial-gradient(120% 90% at 50% 40%,#2a2825 0%,#151412 70%);transition:opacity .6s,visibility .6s}
+.ov.hide{opacity:0;visibility:hidden}
+.ov .mh{width:min(78vw,520px);height:auto}
+.est{font-size:12px;color:var(--gold);margin-top:14px}
+.tag{font-size:clamp(20px,4.6vw,34px);margin:30px 0 8px;letter-spacing:.06em}
+.tag b{color:var(--red);font-weight:normal}
+.sub{font-size:15px;color:#bdb7ac;max-width:420px;line-height:1.55}
+.cta{margin-top:34px;padding:15px 34px;border:1px solid var(--gold);color:var(--cream);font-size:13px;transition:background .25s,color .25s}
+.cta:hover,.cta:focus-visible{background:var(--gold);color:var(--char)}
+.cta:disabled{opacity:.4;cursor:wait}
+.load{margin-top:16px;font-size:10px;color:var(--muted)}
+.hint{margin-top:26px;font-size:12px;color:var(--muted);line-height:1.7}
+.line{width:64px;height:1px;background:var(--gold);margin:22px auto}
+.handle{font-size:14px;color:var(--gold);margin-top:6px}
+.ghost{margin-top:14px;font-size:11px;color:var(--muted);text-decoration:underline;text-underline-offset:4px}
+
+/* thumbs */
+.thumbs{position:fixed;inset:0;z-index:30;background:rgba(18,17,16,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:70px 20px;transition:opacity .35s,visibility .35s}
+.thumbs.hide{opacity:0;visibility:hidden}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,130px));gap:16px}
+.grid button{display:flex;flex-direction:column;gap:7px;align-items:center;font-size:10px;color:var(--muted)}
+.grid img{width:100%;aspect-ratio:1/1.414;object-fit:cover;outline:1px solid #3a3733;transition:outline-color .2s,transform .2s}
+.grid button:hover img,.grid button.on img{outline:2px solid var(--gold);transform:translateY(-2px)}
+.grid button.on{color:var(--cream)}
+@media (max-width:560px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.edisi{display:none}.pg{min-width:92px}footer{padding:0 8px}}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:rgba(27,26,24,.92);border:1px solid #3a3733;padding:9px 16px;font-size:12px;color:#cfc9be;z-index:25;transition:opacity .5s;pointer-events:none}
+.toast.hide{opacity:0}
+</style>
+</head>
+<body>
+<header>
+  <img src="assets/masthead.png" alt="DARJAT">
+  <div class="edisi anton">Edition 01 · December 2026</div>
+</header>
+
+<main id="stage" aria-label="DARJAT magazine"><div id="zoomwrap"><div id="view"></div></div></main>
+
+<footer>
+  <div class="ctrls">
+    <button class="ib" id="bThumbs" title="All pages" aria-label="All pages"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></button>
+    <button class="ib" id="bZoom" title="Zoom" aria-label="Zoom"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6"/></svg></button>
+  </div>
+  <div class="ctrls">
+    <button class="ib" id="bPrev" title="Previous" aria-label="Previous page"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></button>
+    <div class="pg anton" id="pg" aria-live="polite">Cover<small>1 / 8</small></div>
+    <button class="ib" id="bNext" title="Next" aria-label="Next page"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+  </div>
+  <div class="ctrls">
+    <button class="ib" id="bFull" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+</footer>
+<div class="prog" id="prog"></div>
+<div class="toast hide" id="toast"></div>
+
+<div class="thumbs hide" id="thumbs"><div class="anton edisi">Choose a page</div><div class="grid" id="grid"></div><button class="ghost" id="bCloseT">Close</button></div>
+
+<section class="ov" id="intro">
+  <img class="mh" src="assets/masthead.png" alt="DARJAT">
+  <div class="est anton">Fashion Magazine · Edition 01</div>
+  <div class="tag anton">Tradisi <b>Tidak</b> Akan Lapuk.</div>
+  <p class="sub">Tradition never grows old. A 1968 uniform, worn again today. Turn the pages of our first edition.</p>
+  <button class="cta anton" id="bStart" disabled>Loading…</button>
+  <div class="load anton" id="load">0 / 8</div>
+  <div class="hint">Swipe or tap the page edges to turn · Double-tap to zoom</div>
+</section>
+
+<section class="ov hide" id="end">
+  <img class="mh" src="assets/masthead.png" alt="DARJAT" style="width:min(60vw,380px)">
+  <div class="tag anton">Thank you for reading.</div>
+  <div class="line"></div>
+  <div class="anton" style="font-size:13px">Edition 01 · Out now · December 2026</div>
+  <div class="handle anton">@darjat.mag</div>
+  <button class="cta anton" id="bAgain">Read again</button>
+  <button class="ghost" id="bBack">Return to back cover</button>
+</section>
+
+<script>
+(()=>{
+const N=8, LEAVES=4, R=1800/1273;
+const LABEL=['Cover','2','3','4','5','6','7','Back cover'];
+const src=i=>`pages/p${i+1}.jpg`;
+const $=id=>document.getElementById(id);
+const view=$('view'), stage=$('stage'), zw=$('zoomwrap');
+let mode=null, k=0, cur=0, busy=false, pw=0, ph=0;
+
+// ---------- preload
+let loaded=0; const imgs=[];
+for(let i=0;i<N;i++){const im=new Image(); im.decoding='async'; im.onload=im.onerror=()=>{loaded++; $('load').textContent=loaded+' / '+N; if(loaded===N){$('bStart').disabled=false; $('bStart').textContent='Read now';}}; im.src=src(i); imgs.push(im);}
+$('bStart').onclick=()=>{$('intro').classList.add('hide'); toast('Swipe or tap the page edges to turn');};
+
+// ---------- hash deep link (#3 = page 3)
+const fromHash=()=>{let n=0; try{n=parseInt(location.hash.slice(1));}catch(e){} return (n>=1&&n<=N)?n-1:0;};
+cur=fromHash(); k=Math.floor((cur+1)/2);
+if(location.hash) $('intro').classList.add('hide');
+
+// ---------- layout
+function size(){
+  const W=stage.clientWidth, H=stage.clientHeight;
+  const spread = W/H>1.05 && W>=700;
+  if(spread){ ph=Math.min(H-28,(W-48)/2*R); pw=ph/R; } else { ph=Math.min(H-24,(W-24)*R); pw=ph/R; }
+  pw=Math.floor(pw); ph=Math.floor(ph);
+  const m=spread?'spread':'single';
+  if(m!==mode){ if(mode==='spread') cur=(k===0?0:k===LEAVES?7:2*k-1); if(mode==='single') k=Math.floor((cur+1)/2); mode=m; build(); }
+  else resize();
+  resetZoom();
+}
+function build(){
+  view.innerHTML='';
+  if(mode==='spread'){
+    const b=document.createElement('div'); b.className='book'; b.id='book';
+    for(let i=0;i<LEAVES;i++){
+      const l=document.createElement('div'); l.className='leaf'; l.dataset.i=i;
+      l.innerHTML=`<div class="face front"><img alt="Page ${LABEL[2*i]}" src="${src(2*i)}"></div><div class="face back"><img alt="Page ${LABEL[2*i+1]}" src="${src(2*i+1)}"></div><div class="shade"></div>`;
+      b.appendChild(l);
+    }
+    const s=document.createElement('div'); s.className='bookshadow'; b.appendChild(s);
+    view.appendChild(b);
+  } else {
+    const s=document.createElement('div'); s.className='single'; s.id='single';
+    s.innerHTML=`<div class="pane" id="under"><img alt=""></div><div class="pane" id="over"><img alt=""></div>`;
+    view.appendChild(s);
+  }
+  resize(); render(false);
+}
+function resize(){
+  if(mode==='spread'){
+    const b=$('book'); b.style.width=2*pw+'px'; b.style.height=ph+'px';
+    b.querySelectorAll('.leaf').forEach(l=>{l.style.width=pw+'px'; l.style.height=ph+'px'; l.style.left=pw+'px';});
+  } else { const s=$('single'); s.style.width=pw+'px'; s.style.height=ph+'px'; }
+}
+function render(anim){
+  if(mode==='spread'){
+    const b=$('book');
+    b.querySelectorAll('.leaf').forEach(l=>{const i=+l.dataset.i; l.classList.toggle('flipped',i<k); if(!anim) l.style.zIndex=i<k?i+1:LEAVES-i+1;});
+    b.style.transform=`translateX(${k===0?-pw/2:k===LEAVES?pw/2:0}px)`;
+  } else {
+    const u=$('under'), o=$('over'); o.querySelector('img').src=src(cur); o.querySelector('img').alt='Page '+LABEL[cur]; o.style.transform='none'; u.style.visibility='hidden';
+  }
+  ui();
+}
+function ui(){
+  let lab, n;
+  if(mode==='spread'){ lab = k===0?'Cover':k===LEAVES?'Back cover':`${2*k} – ${2*k+1}`; n=k===0?1:k===LEAVES?8:2*k; $('bPrev').disabled=k===0; }
+  else { lab=LABEL[cur]; n=cur+1; $('bPrev').disabled=cur===0; }
+  $('pg').innerHTML=`${lab}<small>${mode==='spread'&&k>0&&k<LEAVES?(2*k)+'–'+(2*k+1):n} / ${N}</small>`;
+  const p=mode==='spread'?k/LEAVES:cur/(N-1); $('prog').style.width=(p*100)+'%';
+  const page=mode==='spread'?(k===0?1:k===LEAVES?8:2*k):cur+1;
+  try{ history.replaceState(null,'',page>1?'#'+page:location.pathname+location.search); }catch(e){}
+  document.querySelectorAll('#grid button').forEach((t,i)=>t.classList.toggle('on',mode==='spread'?(Math.floor((i+1)/2)===k):i===cur));
+}
+
+// ---------- turning
+function next(){ if(busy||zoomed) return;
+  if(mode==='spread'){ if(k>=LEAVES){ showEnd(); return; } turnLeaf(k,true); k++; }
+  else { if(cur>=N-1){ showEnd(); return; } singleTurn(1); }
+}
+function prev(){ if(busy||zoomed) return;
+  if(mode==='spread'){ if(k<=0) return; k--; turnLeaf(k,false); }
+  else { if(cur<=0) return; singleTurn(-1); }
+}
+function turnLeaf(i,fwd){
+  busy=true; const l=$('book').querySelector(`.leaf[data-i="${i}"]`);
+  l.style.zIndex=100; l.classList.add('turning');
+  render(true);
+  setTimeout(()=>{ l.classList.remove('turning'); render(false); busy=false; },920);
+}
+function singleTurn(d){
+  busy=true; const u=$('under'), o=$('over');
+  const ease='cubic-bezier(.4,.1,.2,1)';
+  if(d>0){
+    u.querySelector('img').src=src(cur+1); u.style.visibility='visible'; u.style.zIndex=1; o.style.zIndex=2;
+    o.animate([{transform:'rotateY(0deg)',filter:'brightness(1)'},{transform:'rotateY(-100deg)',filter:'brightness(.55)'}],{duration:700,easing:ease,fill:'forwards'})
+     .onfinish=()=>{ cur++; o.getAnimations().forEach(a=>a.cancel()); render(false); busy=false; };
+  } else {
+    u.querySelector('img').src=src(cur); u.style.visibility='visible'; u.style.zIndex=1;
+    o.querySelector('img').src=src(cur-1); o.style.zIndex=2;
+    o.animate([{transform:'rotateY(-100deg)',filter:'brightness(.55)'},{transform:'rotateY(0deg)',filter:'brightness(1)'}],{duration:700,easing:ease,fill:'forwards'})
+     .onfinish=()=>{ cur--; o.getAnimations().forEach(a=>a.cancel()); render(false); busy=false; };
+  }
+}
+function goTo(page){ // page 0..7
+  if(mode==='spread'){ k=Math.floor((page+1)/2); } else cur=page;
+  render(false); closeThumbs();
+}
+
+// ---------- end screen
+function showEnd(){ $('end').classList.remove('hide'); }
+$('bAgain').onclick=()=>{ $('end').classList.add('hide'); goTo(0); };
+$('bBack').onclick=()=>$('end').classList.add('hide');
+
+// ---------- thumbs
+const grid=$('grid');
+for(let i=0;i<N;i++){const b=document.createElement('button'); b.innerHTML=`<img src="pages/t${i+1}.jpg" alt=""><span class="anton">${LABEL[i]}</span>`; b.onclick=()=>goTo(i); grid.appendChild(b);}
+const closeThumbs=()=>$('thumbs').classList.add('hide');
+$('bThumbs').onclick=()=>{ $('thumbs').classList.remove('hide'); ui(); };
+$('bCloseT').onclick=closeThumbs;
+
+// ---------- zoom (double tap / button) + pan
+let zoomed=false, zx=0, zy=0, zs=1;
+function applyZoom(){ zw.style.transform=`translate(${zx}px,${zy}px) scale(${zs})`; zw.style.transition='transform .35s ease'; }
+function resetZoom(){ zoomed=false; zs=1; zx=0; zy=0; zw.style.transform=''; $('bZoom').style.background=''; }
+function zoomAt(cx,cy){
+  if(zoomed){ resetZoom(); return; }
+  const r=zw.getBoundingClientRect(); zs=2.2; zoomed=true;
+  const px=cx-r.left, py=cy-r.top; zx=-px*(zs-1); zy=-py*(zs-1); applyZoom(); $('bZoom').style.background='rgba(233,230,223,.1)';
+}
+$('bZoom').onclick=()=>{ const r=zw.getBoundingClientRect(); zoomAt(r.left+r.width/2,r.top+r.height/2); };
+
+// ---------- pointer: swipe, tap sides, double tap, pan
+let down=null, lastTap=0, tapTimer=null;
+stage.addEventListener('pointerdown',e=>{ down={x:e.clientX,y:e.clientY,t:Date.now(),zx,zy}; stage.setPointerCapture(e.pointerId); });
+stage.addEventListener('pointermove',e=>{ if(!down||!zoomed) return; zx=down.zx+(e.clientX-down.x); zy=down.zy+(e.clientY-down.y); zw.style.transition='none'; zw.style.transform=`translate(${zx}px,${zy}px) scale(${zs})`; });
+stage.addEventListener('pointerup',e=>{
+  if(!down) return; const dx=e.clientX-down.x, dy=e.clientY-down.y, dt=Date.now()-down.t; const d0=down; down=null;
+  if(zoomed){ if(Math.hypot(dx,dy)<6) handleTap(e); return; }
+  if(Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy) && dt<900){ dx<0?next():prev(); return; }
+  if(Math.hypot(dx,dy)<10) handleTap(e);
+});
+function handleTap(e){
+  const now=Date.now();
+  if(now-lastTap<300){ clearTimeout(tapTimer); lastTap=0; zoomAt(e.clientX,e.clientY); return; }
+  lastTap=now; if(zoomed) return;
+  const x=e.clientX, W=window.innerWidth;
+  tapTimer=setTimeout(()=>{ if(x>W*0.5) next(); else prev(); },260);
+}
+$('bNext').onclick=next; $('bPrev').onclick=prev;
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){e.preventDefault(); if(!$('intro').classList.contains('hide')) $('bStart').click(); else next();}
+  if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault(); prev();}
+  if(e.key==='Escape'){ closeThumbs(); resetZoom(); $('end').classList.add('hide'); }
+});
+
+// ---------- fullscreen
+$('bFull').onclick=()=>{ const d=document, el=d.documentElement; try{ if(!d.fullscreenElement){ const f=el.requestFullscreen||el.webkitRequestFullscreen; if(!f) throw 0; const r=f.call(el); if(r&&r.catch) r.catch(()=>toast('Full screen is not supported here')); } else d.exitFullscreen(); }catch(e){ toast('Full screen is not supported here'); } };
+
+// ---------- toast
+let tt; function toast(m){ const t=$('toast'); t.textContent=m; t.classList.remove('hide'); clearTimeout(tt); tt=setTimeout(()=>t.classList.add('hide'),2800); }
+
+window.addEventListener('resize',()=>{ clearTimeout(window._rs); window._rs=setTimeout(size,120); });
+size();
+})();
+</script>
+</body>
+</html>
